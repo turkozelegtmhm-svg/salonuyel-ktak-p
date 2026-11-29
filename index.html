@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f56c9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Salon Takip">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Salon Üye Takibi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Yerleşim: üstte arama + hızlı kayıt, altında sekmeler, tek sütun çalışma alanı */
+:root{
+  --bg:#eef1f5; --surface:#fff; --sunk:#f6f8fa; --ink:#14202e; --muted:#5a6878; --line:#d5dce5;
+  --accent:#1f56c9; --accent-ink:#fff; --soft:#e4ecfb;
+  --day:#9a5b00; --day-soft:#fdf0d8;
+  --ok:#176b3d; --ok-soft:#dcf2e5; --warn:#8a5300; --warn-soft:#fcecc8; --bad:#b3261e; --bad-soft:#fbe3e1;
+  --f-head:"Barlow Condensed","Arial Narrow",system-ui,sans-serif; --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151d; --surface:#18212c; --sunk:#131b25; --ink:#e7edf4; --muted:#9aa8b8; --line:#2c3949;
+  --accent:#7ba4ff; --accent-ink:#08142e; --soft:#1d2c4a;
+  --day:#f0b45a; --day-soft:#3a2c14; --ok:#6fd39b; --ok-soft:#143524; --warn:#f2c267; --warn-soft:#3b2e10; --bad:#ff9a92; --bad-soft:#44201e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151d; --surface:#18212c; --sunk:#131b25; --ink:#e7edf4; --muted:#9aa8b8; --line:#2c3949;
+  --accent:#7ba4ff; --accent-ink:#08142e; --soft:#1d2c4a;
+  --day:#f0b45a; --day-soft:#3a2c14; --ok:#6fd39b; --ok-soft:#143524; --warn:#f2c267; --warn-soft:#3b2e10; --bad:#ff9a92; --bad-soft:#44201e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--f-body)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+h1,h2,h3{font-family:var(--f-head);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:30px;text-transform:uppercase;letter-spacing:.02em} h2{font-size:22px} h3{font-size:18px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+header h1{margin-right:auto}
+#ara{flex:1 1 240px;max-width:360px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+input[type=checkbox]{width:auto} input[type=range]{padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button,.btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 13px;cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button:hover,.btn:hover{border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dayb{background:var(--day-soft);border-color:var(--day);color:var(--day)}
+.danger{color:var(--bad)}
+.sm{padding:4px 9px;font-size:13px}
+nav{display:flex;gap:2px;overflow-x:auto;border-bottom:2px solid var(--line);margin-bottom:18px}
+nav a{padding:9px 13px;color:var(--muted);text-decoration:none;font:600 17px var(--f-head);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--accent)}
+.badge{display:inline-block;background:var(--bad-soft);color:var(--bad);border-radius:20px;padding:0 7px;font:600 13px var(--f-body);margin-left:5px}
+.stack{display:flex;flex-direction:column;gap:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.stat b{display:block;font:700 30px/1.15 var(--f-head);font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:13px}
+.stat.day b{color:var(--day)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);min-width:0}
+label input,label select,label textarea{color:var(--ink);font-size:15px}
+label.check{flex-direction:row;align-items:center;gap:8px}
+.full{grid-column:1/-1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right}
+tr.click{cursor:pointer} tr.click:hover{background:var(--sunk)}
+tfoot td{font-weight:600;border-bottom:0}
+.av{width:40px;height:50px;border-radius:4px;object-fit:cover;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font:700 16px var(--f-head);color:var(--accent);flex:none}
+.person{display:flex;gap:10px;align-items:center;min-width:0}
+.person small{display:block;color:var(--muted)}
+.linkname{background:none;border:0;padding:0;font-weight:600;text-align:left}
+.linkname:hover{text-decoration:underline}
+.pill{display:inline-block;padding:1px 9px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap}
+.ok{background:var(--ok-soft);color:var(--ok)} .warn{background:var(--warn-soft);color:var(--warn)} .bad{background:var(--bad-soft);color:var(--bad)} .info{background:var(--soft);color:var(--accent)} .dayp{background:var(--day-soft);color:var(--day)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:flex;flex-direction:column}
+.item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.empty{color:var(--muted);padding:14px 0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal .dow{font-size:12px;color:var(--muted);text-align:center;font-weight:600}
+.cal button{flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:70px;padding:4px 5px;gap:1px;text-align:left;font-variant-numeric:tabular-nums;overflow:hidden}
+.cal button .d{font:600 15px var(--f-head);color:var(--muted)}
+.cal .m{font-size:13px;color:var(--accent);font-weight:600}
+.cal .g{font-size:13px;color:var(--day);font-weight:600}
+.cal button.today{border:2px solid var(--ink)}
+.cal button.sel{background:var(--soft);border-color:var(--accent)}
+.note{border-radius:8px;padding:10px 14px}
+#banner .note{margin-bottom:12px}
+.overlay{position:fixed;inset:0;background:rgba(6,12,20,.6);z-index:20;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 20px) 12px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.modal{background:var(--surface);border-radius:10px;max-width:760px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.modal.small{max-width:430px}
+.card{display:flex;gap:16px;flex-wrap:wrap}
+.card .photo{width:150px;height:188px;border-radius:6px;object-fit:cover;background:var(--soft);display:flex;align-items:center;justify-content:center;font:700 48px var(--f-head);color:var(--accent);flex:none}
+.card .info-col{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px;background:none;color:inherit}
+.meter{height:10px;background:var(--sunk);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+canvas#crop{width:160px;height:200px;border-radius:6px;background:var(--soft);touch-action:none;cursor:move}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:40;max-width:90%}
+.hint{font-size:13px;color:var(--muted);margin:0;max-width:70ch}
+@media (max-width:560px){h1{font-size:24px}.cal button{min-height:56px;padding:2px}.cal .m,.cal .g{font-size:10px}.two{grid-template-columns:minmax(0,1fr)}#ara{max-width:none;order:3;flex-basis:100%}}
+/* telefon ve ana ekran uygulaması */
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;min-height:100vh} img{max-width:100%} [hidden]{display:none!important}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}button,.btn{min-height:40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="salonAdi">Salon Üye Takibi</h1>
+    <input id="ara" type="search" placeholder="Üye ara: ad veya telefon" aria-label="Üye ara">
+    <button class="pri" data-act="yeni">+ Yeni üye</button>
+    <button class="dayb" data-act="gunlukModal">+ Günlük giriş</button>
+  </header>
+  <div id="banner"></div>
+  <nav id="nav"></nav>
+  <main id="view"><p class="empty">Kayıtlar yükleniyor…</p></main>
+</div>
+<div id="modals"></div>
+<div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+/* ---------- yardımcılar ---------- */
+const TIPLER = {'1':'1 Aylık','2':'2 Aylık','3':'3 Aylık','6':'6 Aylık','12':'1 Yıllık'};
+const YONTEMLER = ['Nakit','Kredi kartı','Havale/EFT'];
+const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const SHARD = 4;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => isoOf(new Date());
+const utc = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const diffDays = (a, b) => Math.round((utc(a) - utc(b)) / 864e5);
+const addDays = (iso, n) => new Date(utc(iso) + n * 864e5).toISOString().slice(0, 10);
+function addMonths(iso, n) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
+}
+function validIso(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') && new Date(utc(s)).toISOString().slice(0, 10) === s; }
+const trDate = iso => validIso(iso) ? iso.split('-').reverse().join('.') : '—';
+const tl = n => new Intl.NumberFormat('tr-TR', {maximumFractionDigits: 2}).format(n || 0) + ' ₺';
+const sum = (arr, f) => Math.round(arr.reduce((t, x) => t + (+f(x) || 0), 0) * 100) / 100;
+function parseMoney(v) {
+  if (typeof v === 'number') return isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : NaN;
+  let s = String(v ?? '').replace(/₺|TL|\s/gi, '');
+  if (!s) return NaN;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  return /^\d+(\.\d+)?$/.test(s) ? Math.round(Number(s) * 100) / 100 : NaN;
+}
+const fold = s => String(s ?? '').toLocaleLowerCase('tr').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/â/g,'a').replace(/\s+/g,' ').trim();
+function phoneKey(t) {
+  let d = String(t ?? '').replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('90')) d = d.slice(2);
+  if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return d;
+}
+const phoneShow = t => { const d = phoneKey(t); return d.length === 10 ? `0${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6,8)} ${d.slice(8)}` : String(t ?? ''); };
+const initials = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toLocaleUpperCase('tr')).join('');
+const safeImg = u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : '';
+const shardOf = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % SHARD; };
+
+/* ---------- hesaplar ---------- */
+const S = {members: new Map(), daily: new Map(), settings: {}, mode: 'local', readonly: false};
+const paidOf = u => sum(u.odemeler || [], o => o.tutar);
+const debtOf = u => Math.max(0, Math.round((u.ucret - paidOf(u)) * 100) / 100);
+const ships = m => [...(m.uyelikler || [])].sort((a, b) => a.bas.localeCompare(b.bas) || a.bit.localeCompare(b.bit));
+function info(m, t = today()) {
+  const list = ships(m);
+  if (!list.length) return {list, cur: null, end: null, rem: null, status: 'yok', debt: 0, total: 0};
+  const running = list.filter(u => u.bas <= t && u.bit >= t);
+  const upcoming = list.filter(u => u.bas > t);
+  const end = list.reduce((x, u) => u.bit > x ? u.bit : x, list[0].bit);
+  const cur = running.at(-1) || upcoming[0] || list.reduce((x, u) => u.bit > x.bit ? u : x, list[0]);
+  const rem = diffDays(end, t);
+  const status = rem < 0 ? 'doldu' : rem <= 3 ? 'bitiyor' : (!running.length && upcoming.length) ? 'baslayacak' : 'aktif';
+  return {list, cur, end, rem, status, debt: sum(list, debtOf), total: sum(list, paidOf)};
+}
+function pill(i) {
+  if (i.status === 'yok') return '<span class="pill info">Üyelik yok</span>';
+  if (i.status === 'doldu') return `<span class="pill bad">${-i.rem} gün önce bitti</span>`;
+  if (i.status === 'bitiyor') return `<span class="pill warn">${i.rem === 0 ? 'Bugün bitiyor' : i.rem + ' gün kaldı'}</span>`;
+  if (i.status === 'baslayacak') return `<span class="pill info">${trDate(i.cur.bas)} başlayacak</span>`;
+  return `<span class="pill ok">${i.rem} gün kaldı</span>`;
+}
+function payments() {
+  const out = [];
+  for (const m of S.members.values()) for (const u of m.uyelikler || []) for (const o of u.odemeler || [])
+    out.push({tarih: o.tarih, tutar: +o.tutar || 0, yontem: o.yontem, tip: u.tip, mid: m.id, ad: m.ad});
+  return out;
+}
+function dailies() {
+  const out = [];
+  for (const [month, entries] of S.daily) for (const [id, e] of Object.entries(entries || {})) if (e) out.push({...e, id, month});
+  return out.sort((a, b) => b.tarih.localeCompare(a.tarih) || b.id.localeCompare(a.id));
+}
+
+/* ---------- veri saklama ---------- */
+function memoryBackend(persistKey) {
+  let data = {};
+  if (persistKey) try { data = JSON.parse(localStorage.getItem(persistKey)) || {}; } catch (e) {}
+  const watchers = {};
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const save = col => {
+    if (persistKey) localStorage.setItem(persistKey, JSON.stringify(data));
+    (watchers[col] || []).forEach(f => f(clone(data[col] || {})));
+  };
+  return {
+    async set(col, id, v) { (data[col] ||= {})[id] = clone(v); save(col); },
+    async merge(col, id, v) {
+      const doc = ((data[col] ||= {})[id] ||= {});
+      for (const [k, val] of Object.entries(v)) doc[k] = val && typeof val === 'object' ? {...(doc[k] || {}), ...clone(val)} : val;
+      save(col);
+    },
+    async del(col, id) { delete (data[col] || {})[id]; save(col); },
+    async get(col, id) { return data[col]?.[id] ? clone(data[col][id]) : null; },
+    async all(col) { return clone(data[col] || {}); },
+    watch(col, f) { (watchers[col] ||= []).push(f); f(clone(data[col] || {})); return () => {}; }
+  };
+}
+function dbBackend(db) {
+  const ref = (c, i) => db.doc(c + '/' + i);
+  const queue = new Map();
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function retry(fn) {
+    for (let n = 0; ; n++) {
+      try { return await fn(); }
+      catch (e) { if (n >= 4 || !['unavailable', 'resource_exhausted'].includes(e.code)) throw e; await wait(800 * 2 ** n + Math.random() * 300); }
+    }
+  }
+  const chain = (key, fn) => { const p = (queue.get(key) || Promise.resolve()).catch(() => {}).then(() => retry(fn)); queue.set(key, p); return p; };
+  const toObj = q => Object.fromEntries(q.docs.map(d => [d.id, JSON.parse(JSON.stringify(d.data()))]));
+  return {
+    set: (c, i, v) => chain(c + i, () => ref(c, i).set(v)),
+    merge: (c, i, v) => chain(c + i, async () => {
+      try { await ref(c, i).update(v); }
+      catch (e) { if (e.code !== 'invalid_argument' || (await ref(c, i).get()).exists) throw e; await ref(c, i).set(v); }
+    }),
+    del: (c, i) => chain(c + i, () => ref(c, i).delete()),
+    get: async (c, i) => { const s = await retry(() => ref(c, i).get()); return s.exists ? JSON.parse(JSON.stringify(s.data())) : null; },
+    all: async c => toObj(await retry(() => db.collection(c).limit(1000).get())),
+    watch: (c, f, err) => db.collection(c).limit(1000).onSnapshot(q => f(toObj(q), q.metadata), err)
+  };
+}
+let B = null, unsubs = [];
+const photoCache = new Map();
+const Store = {
+  start(backend, onChange, onError) {
+    unsubs.forEach(u => u()); unsubs = []; photoCache.clear();
+    B = backend; S.members = new Map(); S.daily = new Map(); S.settings = {};
+    const waiting = new Set(['gunluk', 'ayar']);
+    const shards = [];
+    for (let k = 0; k < SHARD; k++) waiting.add('uyeler' + k);
+    const done = (col, meta) => { if (!meta || !meta.fromCache) waiting.delete(col); onChange(waiting.size === 0); };
+    for (let k = 0; k < SHARD; k++) unsubs.push(B.watch('uyeler' + k, (docs, meta) => {
+      shards[k] = docs;
+      S.members = new Map(shards.flatMap(s => Object.entries(s || {})).map(([id, m]) => [id, {...m, id}]));
+      done('uyeler' + k, meta);
+    }, onError));
+    unsubs.push(B.watch('gunluk', (docs, meta) => { S.daily = new Map(Object.entries(docs).map(([k, v]) => [k, v.entries || {}])); done('gunluk', meta); }, onError));
+    unsubs.push(B.watch('ayar', (docs, meta) => { S.settings = docs.genel || {}; done('ayar', meta); }, onError));
+  },
+  saveMember: m => B.set('uyeler' + shardOf(m.id), m.id, m),
+  async deleteMember(id) { await B.del('uyeler' + shardOf(id), id); await B.del('foto' + shardOf(id), id); photoCache.delete(id); },
+  async savePhoto(id, url) { await B.set('foto' + shardOf(id), id, {url}); photoCache.set(id, url); },
+  async photo(id) {
+    if (!photoCache.has(id)) { const d = await B.get('foto' + shardOf(id), id); photoCache.set(id, safeImg(d?.url)); }
+    return photoCache.get(id);
+  },
+  addDaily: e => { const {id, month, ...rest} = e; return B.merge('gunluk', e.tarih.slice(0, 7), {entries: {[id || uid()]: rest}}); },
+  removeDaily: e => B.merge('gunluk', e.month, {entries: {[e.id]: null}}),
+  saveSettings: s => B.set('ayar', 'genel', s),
+  async backup() {
+    const out = {surum: 1, tarih: today(), uyeler: [...S.members.values()], gunluk: Object.fromEntries(S.daily), ayar: S.settings, foto: {}};
+    for (let k = 0; k < SHARD; k++) for (const [id, d] of Object.entries(await B.all('foto' + k))) out.foto[id] = d.url;
+    return out;
+  },
+  async restore(data, progress) {
+    if (!data || data.surum !== 1 || !Array.isArray(data.uyeler)) throw new Error('Bu dosya bir salon yedeği değil.');
+    const okId = id => /^[A-Za-z0-9_-]{1,60}$/.test(id);
+    let n = 0;
+    for (const m of data.uyeler) {
+      if (!okId(m.id) || !Array.isArray(m.uyelikler)) continue;
+      await Store.saveMember(m);
+      const p = safeImg(data.foto?.[m.id]); if (p) await Store.savePhoto(m.id, p);
+      progress(++n, data.uyeler.length);
+    }
+    for (const [month, entries] of Object.entries(data.gunluk || {})) if (/^\d{4}-\d{2}$/.test(month)) await B.merge('gunluk', month, {entries});
+    if (data.ayar && Object.keys(data.ayar).length) await Store.saveSettings(data.ayar);
+  }
+};
+/* ---------- Excel (.xlsx) okuma ve yazma ---------- */
+const CRC = Array.from({length: 256}, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const crc32 = b => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let off = 0;
+  const rec = (len, fields) => { const b = new Uint8Array(len), v = new DataView(b.buffer); for (const [o, size, val] of fields) size === 2 ? v.setUint16(o, val, true) : v.setUint32(o, val, true); return b; };
+  for (const [name, text] of files) {
+    const n = enc.encode(name), d = enc.encode(text), crc = crc32(d);
+    const local = rec(30, [[0,4,0x04034b50],[4,2,20],[6,2,0x800],[12,2,33],[14,4,crc],[18,4,d.length],[22,4,d.length],[26,2,n.length]]);
+    central.push(rec(46, [[0,4,0x02014b50],[4,2,20],[6,2,20],[8,2,0x800],[14,2,33],[16,4,crc],[20,4,d.length],[24,4,d.length],[28,2,n.length],[42,4,off]]), n);
+    parts.push(local, n, d); off += 30 + n.length + d.length;
+  }
+  const size = central.reduce((t, b) => t + b.length, 0);
+  const end = rec(22, [[0,4,0x06054b50],[8,2,files.length],[10,2,files.length],[12,4,size],[16,4,off]]);
+  return new Blob([...parts, ...central, end], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xml = s => String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colName = i => { let s = ''; for (i++; i; i = (i - 1) / 26 | 0) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
+const serial = iso => utc(iso) / 864e5 + 25569;
+/* sheets: [{name, cols:[{h, t:'text'|'date'|'money'|'int', w}], rows:[[...]]}] */
+function makeXlsx(sheets) {
+  const style = {date: 1, money: 2, text: 4, int: 0};
+  const sheetXml = sh => {
+    const cell = (v, col, c, r) => {
+      const ref = colName(c) + r;
+      if (r === 1) return `<c r="${ref}" t="inlineStr" s="3"><is><t>${xml(v)}</t></is></c>`;
+      const s = style[col.t || 'text'];
+      if (v === null || v === undefined || v === '') return `<c r="${ref}" s="${s}"/>`;
+      if (col.t === 'date') return `<c r="${ref}" s="${s}"><v>${serial(v)}</v></c>`;
+      if (col.t === 'money' || col.t === 'int') return `<c r="${ref}" s="${s}"><v>${+v}</v></c>`;
+      return `<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+    };
+    const all = [sh.cols.map(c => c.h), ...sh.rows];
+    return '<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' +
+      sh.cols.map((c, i) => `<col min="${i+1}" max="${i+1}" width="${c.w || 16}" style="${style[c.t || 'text']}" customWidth="1"/>`).join('') + '</cols><sheetData>' +
+      all.map((row, i) => `<row r="${i+1}">${sh.cols.map((col, c) => cell(row[c], col, c, i + 1)).join('')}</row>`).join('') +
+      `</sheetData><autoFilter ref="A1:${colName(sh.cols.length - 1)}${all.length}"/></worksheet>`;
+  };
+  const head = '<?xml version="1.0" encoding="UTF-8"?>', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', PR = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  return zipStore([
+    ['[Content_Types].xml', head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'],
+    ['_rels/.rels', head + `<Relationships xmlns="${PR}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', head + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets>` + sheets.map((s, i) => `<sheet name="${xml(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('') + '</sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', head + `<Relationships xmlns="${PR}">` + sheets.map((_, i) => `<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('') + `<Relationship Id="rId${sheets.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', head + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\.mm\\.yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F8"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="4" applyNumberFormat="1"/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="49" applyNumberFormat="1"/></cellXfs></styleSheet>'],
+    ...sheets.map((s, i) => [`xl/worksheets/sheet${i+1}.xml`, sheetXml(s)])
+  ]);
+}
+async function unzip(buf) {
+  const b = new Uint8Array(buf), v = new DataView(buf), dec = new TextDecoder();
+  let e = b.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Dosya .xlsx biçiminde değil. Excel’de “Farklı Kaydet → .xlsx” seçin.');
+  let p = v.getUint32(e + 16, true), total = 0;
+  const out = {};
+  for (let i = 0; i < v.getUint16(e + 10, true); i++) {
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nlen = v.getUint16(p + 28, true), loc = v.getUint32(p + 42, true);
+    const name = dec.decode(b.subarray(p + 46, p + 46 + nlen));
+    p += 46 + nlen + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    if (!/\.(xml|rels)$/.test(name)) continue;
+    total += v.getUint32(loc + 18, true);
+    const start = loc + 30 + v.getUint16(loc + 26, true) + v.getUint16(loc + 28, true);
+    let data = b.subarray(start, start + csize);
+    if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    if (data.length > 30e6) throw new Error('Excel dosyası çok büyük.');
+    out[name] = dec.decode(data);
+  }
+  return out;
+}
+/* -> {sheetName: [[cell,...],...]}  sayılar number, diğerleri string */
+async function readXlsx(buf) {
+  const files = await unzip(buf);
+  const doc = s => new DOMParser().parseFromString(s, 'application/xml');
+  const tags = (el, n) => [...el.getElementsByTagNameNS('*', n)];
+  const textOf = el => tags(el, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+  if (!files['xl/workbook.xml']) throw new Error('Excel çalışma kitabı okunamadı.');
+  const shared = files['xl/sharedStrings.xml'] ? tags(doc(files['xl/sharedStrings.xml']), 'si').map(textOf) : [];
+  const rels = Object.fromEntries(tags(doc(files['xl/_rels/workbook.xml.rels']), 'Relationship').map(r => [r.getAttribute('Id'), r.getAttribute('Target')]));
+  const out = {};
+  for (const sh of tags(doc(files['xl/workbook.xml']), 'sheet')) {
+    const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    let path = rels[rid] || ''; path = path.startsWith('/') ? path.slice(1) : 'xl/' + path;
+    if (!files[path]) continue;
+    const rows = [];
+    for (const row of tags(doc(files[path]), 'row')) {
+      const cells = [];
+      let next = 0;
+      for (const c of tags(row, 'c')) {
+        const ref = c.getAttribute('r');
+        let col = next;
+        if (ref) col = [...ref.replace(/\d+/g, '')].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+        next = col + 1;
+        const t = c.getAttribute('t'), val = tags(c, 'v')[0]?.textContent;
+        if (t === 's') cells[col] = shared[+val] ?? '';
+        else if (t === 'inlineStr') cells[col] = textOf(c);
+        else if (t === 'str' || t === 'e') cells[col] = val ?? '';
+        else cells[col] = val === undefined || val === '' ? '' : Number(val);
+      }
+      rows[(+row.getAttribute('r') || rows.length + 1) - 1] = cells;
+    }
+    out[sh.getAttribute('name')] = Array.from(rows, r => r || []);
+  }
+  return out;
+}
+
+/* ---------- salon sayfaları ---------- */
+const KOL = {
+  uyelik: [{h:'Ad Soyad',w:24},{h:'Telefon',w:18},{h:'Üyelik Tipi',w:13},{h:'Başlangıç Tarihi',t:'date'},{h:'Bitiş Tarihi',t:'date'},{h:'Ücret',t:'money',w:12},{h:'Ödenen',t:'money',w:12},{h:'Ödeme Tarihi',t:'date'},{h:'Ödeme Yöntemi'},{h:'Kalan Borç',t:'money',w:12},{h:'Kalan Gün',t:'int',w:11},{h:'Not',w:30}],
+  gunluk: [{h:'Tarih',t:'date'},{h:'Ad Soyad',w:24},{h:'Telefon',w:18},{h:'Ücret',t:'money',w:12},{h:'Ödeme Yöntemi'}],
+  odeme: [{h:'Tarih',t:'date'},{h:'Ad Soyad',w:24},{h:'Üyelik Tipi',w:13},{h:'Tutar',t:'money',w:12},{h:'Ödeme Yöntemi'}]
+};
+function membershipRow(m, u) {
+  const last = [...(u.odemeler || [])].sort((a, b) => a.tarih.localeCompare(b.tarih)).at(-1);
+  return [m.ad, phoneShow(m.tel), TIPLER[u.tip], u.bas, u.bit, u.ucret, paidOf(u), last?.tarih, last?.yontem, debtOf(u), Math.max(0, diffDays(u.bit, today())), m.not];
+}
+function fullWorkbook() {
+  const members = [...S.members.values()].sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  const pays = payments().sort((a, b) => a.tarih.localeCompare(b.tarih));
+  const days = dailies().reverse();
+  const months = [...new Set([...pays, ...days].map(x => x.tarih.slice(0, 7)))].sort();
+  return makeXlsx([
+    {name: 'Üyelikler', cols: KOL.uyelik, rows: members.flatMap(m => ships(m).map(u => membershipRow(m, u)))},
+    {name: 'Günlük Girişler', cols: KOL.gunluk, rows: days.map(d => [d.tarih, d.ad, d.tel ? phoneShow(d.tel) : '', d.tutar, d.yontem])},
+    {name: 'Ödemeler', cols: KOL.odeme, rows: pays.map(p => [p.tarih, p.ad, TIPLER[p.tip], p.tutar, p.yontem])},
+    {name: 'Aylık Özet', cols: [{h:'Ay'}, ...Object.values(TIPLER).map(h => ({h, t:'money'})), {h:'Paket Toplamı',t:'money'}, {h:'Günlük Kazanç',t:'money'}, {h:'Genel Toplam',t:'money'}],
+     rows: months.map(mo => {
+       const p = pays.filter(x => x.tarih.startsWith(mo)), d = days.filter(x => x.tarih.startsWith(mo));
+       const pt = sum(p, x => x.tutar), dt = sum(d, x => x.tutar);
+       return [AYLAR[+mo.slice(5) - 1] + ' ' + mo.slice(0, 4), ...Object.keys(TIPLER).map(t => sum(p.filter(x => x.tip === t), x => x.tutar)), pt, dt, pt + dt];
+     })}
+  ]);
+}
+const templateWorkbook = () => makeXlsx([
+  {name: 'Üyelikler', cols: KOL.uyelik.filter(c => !['Kalan Borç','Kalan Gün'].includes(c.h)), rows: []},
+  {name: 'Günlük Girişler', cols: KOL.gunluk, rows: []}
+]);
+
+function cellDate(v) {
+  if (v === '' || v === undefined || v === null) return '';
+  if (typeof v === 'number') return v > 20000 && v < 80000 ? new Date((Math.floor(v) - 25569) * 864e5).toISOString().slice(0, 10) : null;
+  const s = String(v).trim();
+  let m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+  const iso = m ? `${m[3]}-${pad(m[2])}-${pad(m[1])}` : s;
+  return validIso(iso) ? iso : null;
+}
+function typeOf(v) {
+  const s = fold(v);
+  if (s === 'yillik' || /^1 ?yil/.test(s) || /^12( ?ay(lik)?)?$/.test(s)) return '12';
+  const m = s.match(/^([1236])( ?ay(lik)?)?$/);
+  return m ? m[1] : null;
+}
+const methodOf = v => YONTEMLER.find(y => fold(y) === fold(v)) || (fold(v).includes('kart') ? 'Kredi kartı' : /havale|eft/.test(fold(v)) ? 'Havale/EFT' : 'Nakit');
+function sheetObjects(sheets, wanted, required) {
+  const name = Object.keys(sheets).find(n => fold(n) === fold(wanted)) ||
+    Object.keys(sheets).find(n => required.every(r => (sheets[n][0] || []).some(h => fold(h) === fold(r))));
+  if (!name) return null;
+  const [head = [], ...rows] = sheets[name];
+  const keys = head.map(h => fold(h));
+  if (!required.every(r => keys.includes(fold(r)))) return null;
+  return rows.map((r, i) => ({line: i + 2, sheet: name, get: h => r[keys.indexOf(fold(h))] ?? '', blank: !r.some(x => String(x ?? '').trim())})).filter(r => !r.blank);
+}
+/* Dosyayı mevcut kayıtlarla karşılaştırır, henüz yazmaz */
+function planImport(sheets) {
+  const plan = {members: new Map(), daily: [], newMembers: 0, ships: 0, skipped: 0, errors: []};
+  const key = (ad, tel) => fold(ad) + '|' + phoneKey(tel);
+  const known = new Map([...S.members.values()].map(m => [key(m.ad, m.tel), m]));
+  const uRows = sheetObjects(sheets, 'Üyelikler', ['Ad Soyad', 'Üyelik Tipi']);
+  const dRows = sheetObjects(sheets, 'Günlük Girişler', ['Tarih', 'Ücret']);
+  if (!uRows && !dRows) throw new Error('Beklenen başlıklar bulunamadı. Önce “Boş şablon indir” ile şablonu alın.');
+  for (const r of uRows || []) {
+    const ad = String(r.get('Ad Soyad')).trim(), tel = String(r.get('Telefon')).trim();
+    const tip = typeOf(r.get('Üyelik Tipi')), bas = cellDate(r.get('Başlangıç Tarihi'));
+    let bit = cellDate(r.get('Bitiş Tarihi'));
+    const ucret = parseMoney(r.get('Ücret'));
+    const rawPaid = r.get('Ödenen'), paid = rawPaid === '' ? ucret : parseMoney(rawPaid);
+    const odemeT = cellDate(r.get('Ödeme Tarihi'));
+    const bad = !ad ? 'ad soyad boş' : !tip ? 'üyelik tipi 1/2/3/6 aylık veya 1 yıllık olmalı' : !bas ? 'başlangıç tarihi okunamadı' : bit === null || (bit && bit < bas) ? 'bitiş tarihi hatalı' : isNaN(ucret) ? 'ücret okunamadı' : isNaN(paid) || paid > ucret ? 'ödenen tutar hatalı veya ücretten büyük' : odemeT === null ? 'ödeme tarihi okunamadı' : '';
+    if (bad) { plan.errors.push(`${r.sheet}, satır ${r.line}: ${bad}`); continue; }
+    const k = key(ad, tel);
+    let m = plan.members.get(k);
+    if (!m) {
+      const old = known.get(k);
+      m = old ? JSON.parse(JSON.stringify(old)) : {id: uid(), ad, tel: phoneKey(tel) ? phoneShow(tel) : tel, not: String(r.get('Not') || ''), uyelikler: [], olusturma: today()};
+    }
+    if (m.uyelikler.some(u => u.tip === tip && u.bas === bas)) { plan.skipped++; continue; }
+    if (!known.has(k) && !plan.members.has(k)) plan.newMembers++;
+    m.uyelikler.push({id: uid(), tip, bas, bit: bit || addMonths(bas, +tip), ucret, odemeler: paid > 0 ? [{id: uid(), tarih: odemeT || bas, tutar: paid, yontem: methodOf(r.get('Ödeme Yöntemi'))}] : []});
+    plan.members.set(k, m); plan.ships++;
+  }
+  // aynı gün aynı kişi aynı ücret birden çok olabilir: dosyadaki adet kadar tutulur
+  const dkey = d => [d.tarih, fold(d.ad), phoneKey(d.tel), d.tutar, d.yontem].join('|');
+  const have = new Map();
+  for (const d of dailies()) have.set(dkey(d), (have.get(dkey(d)) || 0) + 1);
+  for (const r of dRows || []) {
+    const tarih = cellDate(r.get('Tarih')), tutar = parseMoney(r.get('Ücret'));
+    if (!tarih || isNaN(tutar)) { plan.errors.push(`${r.sheet}, satır ${r.line}: tarih veya ücret okunamadı`); continue; }
+    const e = {tarih, ad: String(r.get('Ad Soyad')).trim(), tel: String(r.get('Telefon')).trim(), tutar, yontem: methodOf(r.get('Ödeme Yöntemi'))};
+    if (have.get(dkey(e)) > 0) { have.set(dkey(e), have.get(dkey(e)) - 1); plan.skipped++; continue; }
+    plan.daily.push(e);
+  }
+  return plan;
+}
+/* ---------- arayüz ---------- */
+const V = {tab: 'panel', q: '', tip: 'all', durum: 'all', sirala: 'ad', gunlukTarih: today(), ay: today().slice(0, 7), gun: today(), gunSekme: 'paket', plan: null};
+const TABS = [['panel','Panel'],['uyeler','Üyeler'],['gunluk','Günlük Giriş'],['takvim','Takvim ve Kazanç'],['hatirlatma','Hatırlatmalar'],['veri','Excel ve Ayarlar']];
+let downloads = null, ready = false;
+const salon = () => S.settings.salon || 'Spor Salonumuz';
+const price = k => S.settings.fiyat?.[k] ?? '';
+const opts = (list, sel) => list.map(([v, t]) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(t)}</option>`).join('');
+const methodOpts = sel => opts(YONTEMLER.map(y => [y, y]), sel);
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 4500);
+}
+function errorText(e) {
+  if (e?.code === 'quota_exceeded') return 'Depolama alanı doldu. Eski kayıtların yedeğini alıp silin.';
+  if (e?.name === 'QuotaExceededError') return 'Tarayıcı depolaması doldu. Yedek alın.';
+  if (e?.code) return 'Kaydedilemedi (' + e.code + '). İnternet bağlantısını ve yetkinizi kontrol edip tekrar deneyin.';
+  return e?.message || 'İşlem yapılamadı.';
+}
+async function guard(fn, btn) {
+  if (S.readonly) return toast('Bu hesabın kayıt değiştirme yetkisi yok.');
+  if (btn) btn.disabled = true;
+  try { await fn(); } catch (e) { console.error(e); toast(errorText(e)); }
+  finally { if (btn) btn.disabled = false; }
+}
+
+/* pencereler */
+function openModal(html, small) {
+  const o = document.createElement('div'); o.className = 'overlay';
+  o.innerHTML = `<div class="modal${small ? ' small' : ''}" role="dialog" aria-modal="true">${html}</div>`;
+  $('#modals').append(o);
+  o.close = () => o.remove();
+  o.addEventListener('click', e => { if (e.target.closest('[data-close]')) o.close(); });
+  o.querySelector('input:not([type=file]),select')?.focus();
+  return o;
+}
+const modalHead = title => `<div class="row between"><h2>${esc(title)}</h2><button type="button" class="sm" data-close>Kapat</button></div>`;
+function ask(message, okText) {
+  return new Promise(res => {
+    const o = openModal(`<p style="margin:0">${esc(message)}</p><div class="row"><button class="pri" data-ok>${esc(okText)}</button><button data-no>Vazgeç</button></div>`, true);
+    o.addEventListener('click', e => { const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'); if (ok || no) { o.close(); res(!!ok); } });
+  });
+}
+async function unusedSaveFile(filename, data) {
+  try {
+    if (downloads) await downloads.save({filename, data});
+    else if (!window.claude) { const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+    else return toast('Bu görünümde dosya indirilemiyor. Sayfayı tarayıcıda claude.ai üzerinden açın.');
+    toast(filename + ' hazırlandı.');
+  } catch (e) { if (e.code !== 'declined') toast('Dosya indirilemedi (' + (e.code || e.message) + ').'); }
+}
+function copyText(text) {
+  const fallback = () => openModal(modalHead('Metni kopyalayın') + `<textarea rows="5" readonly>${esc(text)}</textarea>`, true).querySelector('textarea').select();
+  navigator.clipboard ? navigator.clipboard.writeText(text).then(() => toast('Kopyalandı.'), fallback) : fallback();
+}
+function message(m) {
+  const i = info(m);
+  const tpl = i.rem < 0 ? (S.settings.mesajBitti || 'Merhaba {ad}, {salon} üyeliğiniz {tarih} tarihinde sona erdi. Yenilemek için bekliyoruz.')
+    : (S.settings.mesaj || 'Merhaba {ad}, {salon} üyeliğiniz {tarih} tarihinde sona eriyor ({gun}). Yenilemek için bekliyoruz.');
+  const gun = i.rem === 0 ? 'bugün son gün' : i.rem + ' gün kaldı';
+  return tpl.replace(/\{ad\}/g, m.ad).replace(/\{salon\}/g, salon()).replace(/\{tarih\}/g, trDate(i.end)).replace(/\{gun\}/g, gun);
+}
+const waLink = (m, text) => { const d = phoneKey(m.tel); return d.length === 10 ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/90${d}${text ? '?text=' + encodeURIComponent(text) : ''}">WhatsApp</a>` : ''; };
+
+const avatar = m => safeImg(m.kucuk) ? `<img class="av" src="${m.kucuk}" alt="">` : `<span class="av" aria-hidden="true">${esc(initials(m.ad))}</span>`;
+const person = (m, sub) => `<div class="person">${avatar(m)}<div><button class="linkname" data-act="profil" data-id="${esc(m.id)}">${esc(m.ad)}</button><small>${sub ?? esc(phoneShow(m.tel))}</small></div></div>`;
+const stat = (label, value, sub, cls = '') => `<div class="stat ${cls}"><span>${label}</span><b>${value}</b><span>${sub || '&nbsp;'}</span></div>`;
+const members = () => [...S.members.values()];
+const expiring = () => members().map(m => ({m, i: info(m)})).filter(x => x.i.status === 'bitiyor').sort((a, b) => a.i.rem - b.i.rem);
+
+function reminderItem({m, i}) {
+  const done = i.end && m.bildirim === i.end;
+  return `<div class="item">${person(m, `${esc(phoneShow(m.tel))} · ${TIPLER[i.cur.tip]} · bitiş ${trDate(i.end)}`)}
+  <div class="row">${pill(i)}${done ? '<span class="pill ok">Bilgilendirildi</span>' : ''}${waLink(m, message(m))}
+  <button class="sm" data-act="mesaj" data-id="${esc(m.id)}">Mesajı kopyala</button>
+  <button class="sm" data-act="bildirildi" data-id="${esc(m.id)}">${done ? 'İşareti kaldır' : 'Bildirdim'}</button></div></div>`;
+}
+
+/* görünümler */
+const views = {
+  panel() {
+    const t = today(), mo = t.slice(0, 7), pays = payments(), days = dailies();
+    const infos = members().map(m => info(m, t));
+    const active = infos.filter(i => ['aktif','bitiyor'].includes(i.status)).length;
+    const exp = expiring(), debt = sum(infos, i => i.debt);
+    const pt = pays.filter(p => p.tarih === t), dt = days.filter(d => d.tarih === t);
+    const empty = !members().length && !days.length;
+    return `<div class="stack">
+    ${empty ? `<div class="panel stack" style="gap:10px"><h2>Henüz kayıt yok</h2><p class="hint">İlk üyenizi “+ Yeni üye” ile ekleyin ya da mevcut listenizi Excel’den aktarın. Ücretlerin otomatik gelmesi için önce Excel ve Ayarlar sekmesinden fiyat listenizi girin.</p><div class="row"><button class="pri" data-act="yeni">+ Yeni üye</button><a class="btn" href="#veri">Fiyat listesi ve Excel</a>${S.mode === 'demo' ? '' : '<button data-act="demo">Örnek verilerle incele</button>'}</div></div>` : ''}
+    <div class="stats">
+      ${stat('Aktif üye', active, members().length + ' kayıtlı üye')}
+      ${stat('3 gün içinde bitecek', exp.length, '<a href="#hatirlatma">Listeyi aç</a>')}
+      ${stat('Bugün paket tahsilatı', tl(sum(pt, p => p.tutar)), 'Bu ay ' + tl(sum(pays.filter(p => p.tarih.startsWith(mo)), p => p.tutar)))}
+      ${stat('Bugün günlük giriş', tl(sum(dt, p => p.tutar)), `${dt.length} kişi · bu ay ${tl(sum(days.filter(p => p.tarih.startsWith(mo)), p => p.tutar))}`, 'day')}
+    </div>
+    <div class="two">
+      <div class="panel"><h2>Süresi bitmek üzere</h2><div class="list">${exp.length ? exp.map(reminderItem).join('') : '<p class="empty">Önümüzdeki 3 gün içinde biten üyelik yok.</p>'}</div></div>
+      <div class="panel"><h2>Bugünkü işlemler</h2><div class="list">
+        ${pt.map(p => `<div class="item"><div><button class="linkname" data-act="profil" data-id="${esc(p.mid)}">${esc(p.ad)}</button> <span class="pill info">${TIPLER[p.tip]}</span></div><b>${tl(p.tutar)}</b></div>`).join('')}
+        ${dt.map(d => `<div class="item"><div>${esc(d.ad || 'İsimsiz')} <span class="pill dayp">Günlük</span></div><b>${tl(d.tutar)}</b></div>`).join('')}
+        ${pt.length + dt.length ? '' : '<p class="empty">Bugün henüz tahsilat girilmedi.</p>'}
+      </div>${debt ? `<p class="hint">Toplam açık borç: <b>${tl(debt)}</b> · <a href="#hatirlatma">Borçluları gör</a></p>` : ''}</div>
+    </div></div>`;
+  },
+  uyeler() {
+    const all = members().map(m => ({m, i: info(m)}));
+    const q = fold(V.q), qd = V.q.replace(/\D/g, '').replace(/^0/, '');
+    const base = all.filter(({m}) => !q || fold(m.ad).includes(q) || (qd.length >= 3 && phoneKey(m.tel).includes(qd)));
+    const match = ({i}) => V.durum === 'all' || (V.durum === 'aktif' ? ['aktif','bitiyor','baslayacak'].includes(i.status) : V.durum === 'borc' ? i.debt > 0 : i.status === V.durum);
+    const rows = base.filter(match).filter(({i}) => V.tip === 'all' || i.cur?.tip === V.tip);
+    rows.sort((a, b) => V.sirala === 'bitis' ? (a.i.end || '').localeCompare(b.i.end || '') : V.sirala === 'yeni' ? (b.m.olusturma || '').localeCompare(a.m.olusturma || '') || b.m.id.localeCompare(a.m.id) : a.m.ad.localeCompare(b.m.ad, 'tr'));
+    V.rows = rows;
+    const count = k => base.filter(match).filter(({i}) => k === 'all' || i.cur?.tip === k).length;
+    return `<div class="stack" style="gap:12px">
+    <div class="chips">${[['all','Tümü'], ...Object.entries(TIPLER).sort((a, b) => +a[0] - +b[0])].map(([k, t]) => `<button data-act="tip" data-v="${k}" aria-pressed="${V.tip === k}">${t} (${count(k)})</button>`).join('')}</div>
+    <div class="row between"><div class="row">
+      <select data-set="durum" aria-label="Durum" style="width:auto">${opts([['all','Tüm durumlar'],['aktif','Üyeliği devam eden'],['bitiyor','3 gün içinde bitecek'],['doldu','Süresi dolan'],['borc','Borcu olan']], V.durum)}</select>
+      <select data-set="sirala" aria-label="Sıralama" style="width:auto">${opts([['ad','Ada göre'],['bitis','Bitiş tarihine göre'],['yeni','Yeni kayıtlar önce']], V.sirala)}</select></div>
+      <button data-act="listeExcel" ${rows.length ? '' : 'disabled'}>Bu listeyi Excel’e aktar (${rows.length})</button></div>
+    <div class="panel scroll">${rows.length ? `<table><thead><tr><th>Üye</th><th>Üyelik tipi</th><th>Başlangıç</th><th>Bitiş</th><th>Durum</th><th class="n">Ücret</th><th class="n">Borç</th><th class="n">Geçmiş</th></tr></thead><tbody>
+      ${rows.map(({m, i}) => `<tr class="click" data-act="profil" data-id="${esc(m.id)}"><td>${person(m)}</td><td>${i.cur ? TIPLER[i.cur.tip] : '—'}</td><td>${trDate(i.cur?.bas)}</td><td>${trDate(i.end)}</td><td>${pill(i)}</td><td class="n">${i.cur ? tl(i.cur.ucret) : '—'}</td><td class="n">${i.debt ? `<span class="pill bad">${tl(i.debt)}</span>` : '—'}</td><td class="n">${i.list.length} üyelik<br><small>${tl(i.total)} ödedi</small></td></tr>`).join('')}
+      </tbody></table>` : `<p class="empty">${all.length ? 'Bu arama ve filtreye uyan üye yok.' : 'Henüz üye yok. “+ Yeni üye” ile ekleyin.'}</p>`}</div></div>`;
+  },
+  gunluk() {
+    const days = dailies(), sel = days.filter(d => d.tarih === V.gunlukTarih), mo = V.gunlukTarih.slice(0, 7);
+    const month = days.filter(d => d.tarih.startsWith(mo));
+    const byDay = [...new Set(month.map(d => d.tarih))].map(t => ({t, l: month.filter(d => d.tarih === t)}));
+    return `<div class="stack">
+    <div class="row between"><label style="width:200px">Gösterilen gün<input type="date" data-set="gunlukTarih" value="${V.gunlukTarih}"></label><button class="dayb" data-act="gunlukModal" data-v="${V.gunlukTarih}">+ Bu güne giriş ekle</button></div>
+    <div class="stats">${stat(trDate(V.gunlukTarih), tl(sum(sel, d => d.tutar)), sel.length + ' giriş', 'day')}${stat(AYLAR[+mo.slice(5) - 1] + ' ' + mo.slice(0, 4), tl(sum(month, d => d.tutar)), month.length + ' giriş', 'day')}${stat('Tüm zamanlar', tl(sum(days, d => d.tutar)), days.length + ' giriş', 'day')}</div>
+    <div class="two"><div class="panel scroll"><h2>${trDate(V.gunlukTarih)} girişleri</h2>${sel.length ? `<table><thead><tr><th>Ad Soyad</th><th>Telefon</th><th>Yöntem</th><th class="n">Ücret</th><th></th></tr></thead><tbody>${sel.map(d => `<tr><td>${esc(d.ad || 'İsimsiz')}</td><td>${esc(d.tel ? phoneShow(d.tel) : '—')}</td><td>${esc(d.yontem)}</td><td class="n">${tl(d.tutar)}</td><td><button class="sm danger" data-act="gunlukSil" data-id="${esc(d.id)}">Sil</button></td></tr>`).join('')}</tbody></table>` : '<p class="empty">Bu güne ait günlük giriş yok.</p>'}</div>
+    <div class="panel scroll"><h2>Ayın günleri</h2>${byDay.length ? `<table><thead><tr><th>Tarih</th><th class="n">Giriş</th><th class="n">Kazanç</th></tr></thead><tbody>${byDay.map(x => `<tr class="click" data-act="gunlukGun" data-v="${esc(x.t)}"><td>${trDate(x.t)}</td><td class="n">${x.l.length}</td><td class="n">${tl(sum(x.l, d => d.tutar))}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">Bu ay günlük giriş yok.</p>'}</div></div></div>`;
+  },
+  takvim() {
+    const pays = payments(), days = dailies(), [y, mo] = V.ay.split('-').map(Number);
+    const mp = pays.filter(p => p.tarih.startsWith(V.ay)), md = days.filter(d => d.tarih.startsWith(V.ay));
+    const first = (new Date(y, mo - 1, 1).getDay() + 6) % 7, n = new Date(y, mo, 0).getDate();
+    const short = v => new Intl.NumberFormat('tr-TR', {maximumFractionDigits: 0}).format(v);
+    let cells = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(d => `<div class="dow">${d}</div>`).join('') + '<div></div>'.repeat(first);
+    for (let d = 1; d <= n; d++) {
+      const iso = V.ay + '-' + pad(d), a = sum(mp.filter(p => p.tarih === iso), p => p.tutar), b = sum(md.filter(p => p.tarih === iso), p => p.tutar);
+      cells += `<button class="${iso === today() ? 'today ' : ''}${iso === V.gun ? 'sel' : ''}" data-act="gun" data-v="${iso}" aria-label="${trDate(iso)}, paket ${tl(a)}, günlük ${tl(b)}"><span class="d">${d}</span>${a ? `<span class="m">${short(a)}</span>` : ''}${b ? `<span class="g">${short(b)}</span>` : ''}</button>`;
+    }
+    const gp = pays.filter(p => p.tarih === V.gun), gd = days.filter(d => d.tarih === V.gun);
+    const methods = list => YONTEMLER.map(k => [k, sum(list.filter(x => x.yontem === k), x => x.tutar)]).filter(x => x[1]).map(([k, v]) => `${k}: <b>${tl(v)}</b>`).join(' · ');
+    const types = Object.keys(TIPLER).sort((a, b) => a - b);
+    const yearRows = AYLAR.map((name, i) => {
+      const k = y + '-' + pad(i + 1);
+      return {name, p: sum(pays.filter(x => x.tarih.startsWith(k)), x => x.tutar), d: sum(days.filter(x => x.tarih.startsWith(k)), x => x.tutar)};
+    });
+    const pm = sum(mp, p => p.tutar), dm = sum(md, p => p.tutar);
+    return `<div class="stack">
+    <div class="row between"><div class="row"><button data-act="ay" data-v="-1" aria-label="Önceki ay">‹</button><h2 style="min-width:150px;text-align:center">${AYLAR[mo - 1]} ${y}</h2><button data-act="ay" data-v="1" aria-label="Sonraki ay">›</button></div><button data-act="bugun">Bugüne git</button></div>
+    <div class="stats">${stat('Aylık paket kazancı', tl(pm), 'Günlük girişler dahil değil')}${stat('Aylık günlük giriş kazancı', tl(dm), md.length + ' giriş', 'day')}${stat('İkisinin toplamı', tl(pm + dm), 'Kasaya giren toplam')}</div>
+    <div class="two"><div class="panel"><div class="cal">${cells}</div><p class="hint" style="margin-top:8px"><span class="pill info">Paket ₺</span> <span class="pill dayp">Günlük ₺</span> Ayrıntı için güne dokunun.</p></div>
+    <div class="panel stack" style="gap:10px"><h2>${trDate(V.gun)}</h2>
+      <div class="chips"><button data-act="gunSekme" data-v="paket" aria-pressed="${V.gunSekme === 'paket'}">Paket üyelikler · ${tl(sum(gp, p => p.tutar))}</button><button data-act="gunSekme" data-v="gunluk" aria-pressed="${V.gunSekme === 'gunluk'}">Günlük girişler · ${tl(sum(gd, p => p.tutar))}</button></div>
+      ${V.gunSekme === 'paket' ? (gp.length ? `<div class="list">${gp.map(p => `<div class="item"><div><button class="linkname" data-act="profil" data-id="${esc(p.mid)}">${esc(p.ad)}</button><br><small>${TIPLER[p.tip]} · ${esc(p.yontem)}</small></div><b>${tl(p.tutar)}</b></div>`).join('')}</div><p class="hint">${methods(gp)}</p>` : '<p class="empty">Bu gün paket ödemesi yok.</p>')
+      : (gd.length ? `<div class="list">${gd.map(d => `<div class="item"><div>${esc(d.ad || 'İsimsiz')}<br><small>${esc(d.yontem)}</small></div><b>${tl(d.tutar)}</b></div>`).join('')}</div><p class="hint">${methods(gd)}</p>` : '<p class="empty">Bu gün günlük giriş yok.</p>') + `<button class="dayb" data-act="gunlukModal" data-v="${V.gun}">+ Bu güne giriş ekle</button>`}
+    </div></div>
+    <div class="two"><div class="panel scroll"><h2>${AYLAR[mo - 1]}: paket tipine göre</h2><table><thead><tr><th>Paket</th><th class="n">Ödeme sayısı</th><th class="n">Kazanç</th></tr></thead><tbody>${types.map(k => { const l = mp.filter(p => p.tip === k); return `<tr><td>${TIPLER[k]}</td><td class="n">${l.length}</td><td class="n">${tl(sum(l, p => p.tutar))}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>Paket toplamı</td><td class="n">${mp.length}</td><td class="n">${tl(pm)}</td></tr></tfoot></table></div>
+    <div class="panel scroll"><h2>${y} yılı</h2><table><thead><tr><th>Ay</th><th class="n">Paket</th><th class="n">Günlük</th><th class="n">Toplam</th></tr></thead><tbody>${yearRows.map((r, i) => `<tr class="click" data-act="aySec" data-v="${y}-${pad(i + 1)}"><td>${r.name}</td><td class="n">${tl(r.p)}</td><td class="n">${tl(r.d)}</td><td class="n">${tl(r.p + r.d)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Yıl</td><td class="n">${tl(sum(yearRows, r => r.p))}</td><td class="n">${tl(sum(yearRows, r => r.d))}</td><td class="n">${tl(sum(yearRows, r => r.p + r.d))}</td></tr></tfoot></table></div></div></div>`;
+  },
+  hatirlatma() {
+    const all = members().map(m => ({m, i: info(m)}));
+    const exp = expiring();
+    const groups = [['Bugün bitiyor', exp.filter(x => x.i.rem === 0)], ['Son 1 gün', exp.filter(x => x.i.rem === 1)], ['Son 2–3 gün', exp.filter(x => x.i.rem >= 2)],
+      ['Son 30 günde süresi dolup yenilemeyenler', all.filter(x => x.i.status === 'doldu' && x.i.rem >= -30).sort((a, b) => b.i.rem - a.i.rem)]];
+    const debtors = all.filter(x => x.i.debt > 0).sort((a, b) => b.i.debt - a.i.debt);
+    return `<div class="stack">${groups.map(([t, l]) => `<div class="panel"><h2>${t} <small>(${l.length})</small></h2><div class="list">${l.length ? l.map(reminderItem).join('') : '<p class="empty">Kimse yok.</p>'}</div></div>`).join('')}
+    <div class="panel"><h2>Borcu olanlar <small>(${debtors.length})</small></h2><div class="list">${debtors.length ? debtors.map(({m, i}) => `<div class="item">${person(m)}<div class="row"><span class="pill bad">${tl(i.debt)}</span>${waLink(m)}<button class="sm" data-act="profil" data-id="${esc(m.id)}">Ödeme al</button></div></div>`).join('') : '<p class="empty">Açık borç yok.</p>'}</div></div>
+    <p class="hint">Mesajlar otomatik gönderilmez. “WhatsApp” hazır metinle sohbeti açar, göndermeyi siz yaparsınız.</p></div>`;
+  },
+  veri() {
+    const s = S.settings;
+    return `<div class="stack">
+    <div class="panel stack" style="gap:10px"><h2>Fiyat listesi ve mesajlar</h2>
+      <form id="ayarForm" class="form" novalidate>
+        <label class="full">Salon adı<input id="s_salon" value="${esc(s.salon || '')}" placeholder="Salonunuzun adı"></label>
+        ${['gunluk', ...Object.keys(TIPLER).sort((a, b) => a - b)].map(k => `<label>${k === 'gunluk' ? 'Günlük' : TIPLER[k]} ücreti (₺)<input id="s_f_${k}" inputmode="decimal" value="${esc(price(k))}"></label>`).join('')}
+        <label class="full">Bitiş hatırlatma mesajı<textarea id="s_mesaj" rows="2" placeholder="Merhaba {ad}, {salon} üyeliğiniz {tarih} tarihinde sona eriyor ({gun}).">${esc(s.mesaj || '')}</textarea></label>
+        <p class="hint full">Mesajda {ad}, {salon}, {tarih}, {gun} yazdığınız yerlere üyenin bilgileri gelir. Boş bırakırsanız hazır metin kullanılır.</p>
+        <div class="full"><button class="pri">Ayarları kaydet</button></div>
+      </form></div>
+    <div class="two">
+    <div class="panel stack" style="gap:10px"><h2>Excel’e aktar</h2><p class="hint">Üyelikler, günlük girişler, ödemeler ve aylık özet ayrı sayfalarda iner.</p><div class="row"><button class="pri" data-act="excelAll">Tüm kayıtları indir (.xlsx)</button><button data-act="sablon">Boş şablon indir</button></div></div>
+    <div class="panel stack" style="gap:10px"><h2>Excel’den ekle</h2><p class="hint">Şablonu doldurup seçin. Kayıtlar eklenmeden önce özet gösterilir. Daha önce eklenmiş satırlar atlanır; mevcut kayıtlar değiştirilmez.</p><input type="file" id="excelFile" accept=".xlsx"><div id="importPlan"></div></div>
+    <div class="panel stack" style="gap:10px"><h2>Tam yedek</h2><p class="hint">Kayıtlar yalnızca bu cihazdadır, başka telefon veya bilgisayarla eşitlenmez. Fotoğraflar dahil her şeyi tek dosyada saklar. Haftada bir indirip bilgisayarınızda tutun. Excel dosyasında fotoğraf bulunmaz.</p><div class="row"><button data-act="yedek">Yedek indir</button></div><label>Yedekten geri yükle<input type="file" id="yedekFile" accept=".json"></label></div>
+    <div class="panel stack" style="gap:8px"><h2>Kişisel veriler</h2><p class="hint">Telefon ve fotoğraf kişisel veridir. KVKK için üyeye aydınlatma metni verin, gerekli onayları alın ve ayrılan üyelerin verisini ihtiyaç kalmayınca silin.</p></div>
+    </div></div>`;
+  }
+};
+
+function render() {
+  const n = expiring().length;
+  $('#nav').innerHTML = TABS.map(([k, t]) => `<a href="#${k}"${V.tab === k ? ' aria-current="page"' : ''}>${t}${k === 'hatirlatma' && n ? `<span class="badge">${n}</span>` : ''}</a>`).join('');
+  $('#salonAdi').textContent = S.settings.salon || 'Salon Üye Takibi';
+  banner();
+  // ayar formu ve dosya seçimi yazılırken silinmesin
+  if (V.tab === 'veri' && $('#ayarForm') && (V.dirty || V.plan || V.busy)) return;
+  $('#view').innerHTML = ready ? views[V.tab]() : '<p class="empty">Kayıtlar yükleniyor…</p>';
+}
+function banner() {
+  const out = [];
+  if (S.mode === 'demo') out.push('<div class="note warn"><b>Örnek veriler gösteriliyor.</b> Buradaki kişiler gerçek değildir, hiçbir şey kaydedilmez. <button class="sm" data-act="demoCik">Örnekten çık</button></div>');
+  if (S.mode === 'local') { const n = backupNote(); if (n) out.push(`<div class="note warn">${n}</div>`); }
+  if (S.readonly) out.push('<div class="note bad">Bu sayfadaki kayıtları yalnızca yetkili hesap görebilir ve değiştirebilir.</div>');
+  if (S.problem) out.push(`<div class="note bad">${esc(S.problem)}</div>`);
+  if ([0,1,2,3].some(k => members().filter(m => shardOf(m.id) === k).length >= 950)) out.push('<div class="note warn">Üye kapasitesinin sınırına yaklaşıldı (yaklaşık 4.000 üye). Yedek alıp eski üyeleri silin.</div>');
+  $('#banner').innerHTML = out.join('');
+}
+function go(tab) {
+  if (!TABS.some(t => t[0] === tab)) tab = 'panel';
+  V.tab = tab; V.dirty = false; V.plan = null;
+  $('#view').innerHTML = '';
+  render();
+}
+/* ---------- formlar ve üye kartı ---------- */
+function shrink(img, crop, w, h, q) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  drawCrop(c.getContext('2d'), img, crop, w, h);
+  return c.toDataURL('image/jpeg', q);
+}
+function drawCrop(g, img, crop, w, h) {
+  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight) * crop.zoom;
+  const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  g.drawImage(img, -(dw - w) * crop.x, -(dh - h) * crop.y, dw, dh);
+}
+function photoField() {
+  return `<div class="full row" style="align-items:flex-start"><canvas id="crop" width="320" height="400" hidden></canvas>
+  <div class="stack" style="gap:8px;flex:1 1 200px">
+    <label>Fotoğraf çek (telefonda kamera açılır)<input type="file" accept="image/*" capture="user" data-photo></label>
+    <label>veya dosyadan seç<input type="file" accept="image/*" data-photo></label>
+    <label id="zoomWrap" hidden>Yakınlaştır (fotoğrafı sürükleyerek ortalayın)<input type="range" id="zoom" min="1" max="3" step="0.05" value="1"></label>
+  </div></div>`;
+}
+function wirePhoto(o) {
+  const st = {img: null, crop: {zoom: 1, x: .5, y: .5}};
+  const cv = $('#crop', o), draw = () => drawCrop(cv.getContext('2d'), st.img, st.crop, 320, 400);
+  o.querySelectorAll('[data-photo]').forEach(inp => inp.addEventListener('change', () => {
+    const f = inp.files[0]; if (!f) return;
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => { st.img = img; st.crop = {zoom: 1, x: .5, y: .5}; $('#zoom', o).value = 1; cv.hidden = false; $('#zoomWrap', o).hidden = false; draw(); URL.revokeObjectURL(url); };
+    img.onerror = () => { URL.revokeObjectURL(url); toast('Bu görsel açılamadı. JPG veya PNG seçin.'); };
+    img.src = url;
+  }));
+  $('#zoom', o).addEventListener('input', e => { st.crop.zoom = +e.target.value; draw(); });
+  let last = null;
+  cv.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => {
+    if (!last) return;
+    const clamp = v => Math.min(1, Math.max(0, v));
+    st.crop.x = clamp(st.crop.x - (e.clientX - last[0]) / 160); st.crop.y = clamp(st.crop.y - (e.clientY - last[1]) / 200);
+    last = [e.clientX, e.clientY]; draw();
+  });
+  cv.addEventListener('pointerup', () => last = null);
+  return () => st.img ? {small: shrink(st.img, st.crop, 80, 100, .7), big: shrink(st.img, st.crop, 320, 400, .78)} : null;
+}
+function shipFields(start) {
+  return `<label>Üyelik tipi<select id="u_tip">${opts(Object.entries(TIPLER).sort((a, b) => a[0] - b[0]), '1')}</select></label>
+  <label>Başlangıç tarihi<input type="date" id="u_bas" value="${start}"></label>
+  <label>Bitiş tarihi<input type="date" id="u_bit"></label>
+  <label>Paket ücreti (₺)<input id="u_ucret" inputmode="decimal"></label>
+  <label>Şimdi alınan (₺)<input id="u_odenen" inputmode="decimal"></label>
+  <label>Ödeme yöntemi<select id="u_yontem">${methodOpts('Nakit')}</select></label>
+  <label>Ödeme tarihi<input type="date" id="u_odemeT" value="${today()}"></label>`;
+}
+function wireShip(o) {
+  let paidTouched = false;
+  const g = id => $('#' + id, o);
+  const end = () => { if (validIso(g('u_bas').value)) g('u_bit').value = addMonths(g('u_bas').value, +g('u_tip').value); };
+  const fee = () => { g('u_ucret').value = price(g('u_tip').value); if (!paidTouched) g('u_odenen').value = g('u_ucret').value; };
+  g('u_tip').addEventListener('change', () => { end(); fee(); });
+  g('u_bas').addEventListener('change', end);
+  g('u_ucret').addEventListener('input', () => { if (!paidTouched) g('u_odenen').value = g('u_ucret').value; });
+  g('u_odenen').addEventListener('input', () => paidTouched = true);
+  end(); fee();
+}
+function readShip(o) {
+  const g = id => $('#' + id, o).value;
+  const tip = g('u_tip'), bas = g('u_bas'), bit = g('u_bit'), ucret = parseMoney(g('u_ucret')), odenen = g('u_odenen').trim() ? parseMoney(g('u_odenen')) : 0, t = g('u_odemeT');
+  if (!validIso(bas) || !validIso(bit) || bit < bas) throw new Error('Başlangıç ve bitiş tarihlerini kontrol edin.');
+  if (isNaN(ucret)) throw new Error('Paket ücretini yazın.');
+  if (isNaN(odenen) || odenen > ucret) throw new Error('Alınan tutar paket ücretinden büyük olamaz.');
+  if (odenen > 0 && !validIso(t)) throw new Error('Ödeme tarihini seçin.');
+  return {id: uid(), tip, bas, bit, ucret, odemeler: odenen > 0 ? [{id: uid(), tarih: t, tutar: odenen, yontem: g('u_yontem')}] : []};
+}
+function submitForm(o, fn) {
+  const form = $('form', o);
+  form.addEventListener('submit', e => { e.preventDefault(); guard(fn, form.querySelector('button.pri')); });
+}
+function memberForm(m) {
+  const edit = !!m;
+  const o = openModal(modalHead(edit ? 'Üye bilgilerini düzenle' : 'Yeni üye kaydı') + `<form class="form" novalidate>
+    ${photoField()}
+    <label>Ad Soyad<input id="m_ad" value="${esc(m?.ad || '')}" autocomplete="off"></label>
+    <label>Telefon<input id="m_tel" type="tel" inputmode="tel" placeholder="05XX XXX XX XX" value="${esc(m?.tel || '')}" autocomplete="off"></label>
+    <label>Acil durumda aranacak (isteğe bağlı)<input id="m_acil" value="${esc(m?.acil || '')}" placeholder="Ad ve telefon"></label>
+    <label>Doğum tarihi (isteğe bağlı)<input type="date" id="m_dogum" value="${esc(m?.dogum || '')}"></label>
+    ${edit ? '' : shipFields(today())}
+    <label class="full">Not<textarea id="m_not" rows="2">${esc(m?.not || '')}</textarea></label>
+    <label class="check full"><input type="checkbox" id="m_kvkk"${m?.kvkk ? ' checked' : ''}> KVKK aydınlatması yapıldı, fotoğraf ve telefon için onay alındı</label>
+    ${edit ? '' : '<p class="hint full">Tek günlük gelen müşteri için bu formu değil “+ Günlük giriş” düğmesini kullanın.</p>'}
+    <div class="full row"><button class="pri">${edit ? 'Değişiklikleri kaydet' : 'Üyeyi kaydet'}</button></div></form>`);
+  const photo = wirePhoto(o);
+  if (!edit) wireShip(o);
+  let force = false;
+  submitForm(o, async () => {
+    const g = id => $('#' + id, o).value.trim();
+    const ad = g('m_ad').replace(/\s+/g, ' '), tel = g('m_tel');
+    if (!ad) throw new Error('Ad Soyad yazın.');
+    if (phoneKey(tel).length < 10) throw new Error('Telefon numarasını 10 haneli olarak yazın.');
+    const ship = edit ? null : readShip(o);
+    const twin = members().find(x => x.id !== m?.id && phoneKey(x.tel) === phoneKey(tel));
+    if (twin && !force) { if (!await ask(`Bu telefon “${twin.ad}” adlı üyede kayıtlı. Aynı kişiyse vazgeçip üye kartından “Yenile” deyin.`, 'Yine de kaydet')) return; force = true; }
+    const base = edit ? JSON.parse(JSON.stringify(S.members.get(m.id))) : {id: uid(), olusturma: today(), uyelikler: [ship]};
+    const rec = {...base, ad, tel: phoneShow(tel), acil: g('m_acil'), dogum: g('m_dogum'), not: g('m_not'), kvkk: $('#m_kvkk', o).checked};
+    const p = photo();
+    if (p) { rec.kucuk = p.small; await Store.savePhoto(rec.id, p.big); }
+    await Store.saveMember(rec);
+    o.close(); toast(ad + ' kaydedildi.');
+    if (edit) refreshProfile();
+  });
+}
+function dailyForm(date) {
+  const o = openModal(modalHead('Günlük giriş') + `<form class="form" novalidate>
+    <label>Tarih<input type="date" id="g_tarih" value="${esc(date || today())}"></label>
+    <label>Ücret (₺)<input id="g_tutar" inputmode="decimal" value="${esc(price('gunluk'))}"></label>
+    <label>Ad Soyad (isteğe bağlı)<input id="g_ad" autocomplete="off"></label>
+    <label>Telefon (isteğe bağlı)<input id="g_tel" type="tel" autocomplete="off"></label>
+    <label>Ödeme yöntemi<select id="g_yontem">${methodOpts('Nakit')}</select></label>
+    <div class="full row"><button class="pri">Girişi kaydet</button></div></form>`, true);
+  submitForm(o, async () => {
+    const g = id => $('#' + id, o).value.trim();
+    const tutar = parseMoney(g('g_tutar'));
+    if (!validIso(g('g_tarih'))) throw new Error('Tarih seçin.');
+    if (isNaN(tutar)) throw new Error('Ücreti yazın.');
+    await Store.addDaily({tarih: g('g_tarih'), ad: g('g_ad'), tel: g('g_tel'), tutar, yontem: g('g_yontem')});
+    o.close(); toast('Günlük giriş kaydedildi: ' + tl(tutar));
+  });
+}
+/* üye kaydını güncelle: kopya üzerinde değiştir, yaz, kartı yenile */
+async function change(id, fn) {
+  const m = S.members.get(id);
+  if (!m) throw new Error('Üye bulunamadı.');
+  const copy = JSON.parse(JSON.stringify(m)); fn(copy);
+  await Store.saveMember(copy);
+  refreshProfile();
+}
+let profile = null;
+function openProfile(id) {
+  profile?.o.close();
+  const o = openModal('');
+  profile = {id, o};
+  refreshProfile();
+}
+function refreshProfile() {
+  if (!profile || !profile.o.isConnected) return;
+  const {id, o} = profile, m = S.members.get(id);
+  if (!m) return o.close();
+  const i = info(m), cur = i.cur;
+  const used = cur ? Math.min(100, Math.max(0, diffDays(today(), cur.bas) / Math.max(1, diffDays(cur.bit, cur.bas)) * 100)) : 0;
+  const sid = esc(id);
+  $('.modal', o).innerHTML = modalHead('Üye kartı') + `
+  <div class="card"><div class="photo" data-photo-box>${safeImg(m.kucuk) ? `<img class="photo" src="${m.kucuk}" alt="Üye fotoğrafı">` : esc(initials(m.ad))}</div>
+    <div class="info-col"><h2>${esc(m.ad)}</h2>
+      <div class="row"><span style="user-select:all">${esc(phoneShow(m.tel))}</span><button class="sm" data-act="kopyala" data-v="${esc(phoneShow(m.tel))}">Kopyala</button><a class="btn sm" href="tel:0${esc(phoneKey(m.tel))}">Ara</a>${waLink(m)}</div>
+      <div class="row">${pill(i)}${i.debt ? `<span class="pill bad">Borç ${tl(i.debt)}</span>` : ''}</div>
+      ${cur ? `<div>${TIPLER[cur.tip]} · ${trDate(cur.bas)} – ${trDate(cur.bit)}</div><div class="meter" aria-label="Geçen süre"><i style="width:${used}%"></i></div>${i.end > cur.bit ? `<small>Yenilemelerle son bitiş: ${trDate(i.end)}</small>` : ''}` : ''}
+      <div><b>${i.list.length}</b> üyelik alımı · toplam ödediği <b>${tl(i.total)}</b></div>
+      <small>${[m.acil && 'Acil: ' + esc(m.acil), m.dogum && 'Doğum: ' + trDate(esc(m.dogum)), m.kvkk ? 'KVKK onayı alındı' : 'KVKK onayı işaretlenmemiş'].filter(Boolean).join(' · ')}</small>
+      ${m.not ? `<small>Not: ${esc(m.not)}</small>` : ''}</div></div>
+  <div class="row"><button class="pri" data-act="yenile" data-id="${sid}">Üyeliği yenile</button><button data-act="duzenle" data-id="${sid}">Bilgileri düzenle</button><button class="danger" data-act="uyeSil" data-id="${sid}">Üyeyi sil</button></div>
+  <h3>Üyelik geçmişi</h3>
+  <div class="list">${[...i.list].reverse().map(u => `<div class="stack" style="gap:6px;padding:10px 0;border-bottom:1px solid var(--line)">
+    <div class="row between"><div><b>${TIPLER[u.tip]}</b> · ${trDate(u.bas)} – ${trDate(u.bit)}</div><div>Ücret ${tl(u.ucret)} · ödenen ${tl(paidOf(u))} ${debtOf(u) ? `<span class="pill bad">kalan ${tl(debtOf(u))}</span>` : '<span class="pill ok">ödendi</span>'}</div></div>
+    ${(u.odemeler || []).map(p => `<div class="row"><small>${trDate(p.tarih)} · ${tl(p.tutar)} · ${esc(p.yontem)}</small><button class="sm danger" data-act="odemeSil" data-id="${sid}" data-u="${esc(u.id)}" data-v="${esc(p.id)}">Ödemeyi sil</button></div>`).join('')}
+    ${(u.ek || []).map(x => `<small>${trDate(x.tarih)}: süreye ${+x.gun} gün eklendi${x.neden ? ' (' + esc(x.neden) + ')' : ''}</small>`).join('')}
+    <div class="row">${debtOf(u) ? `<button class="sm pri" data-act="odemeAl" data-id="${sid}" data-u="${esc(u.id)}">Ödeme al</button>` : ''}<button class="sm" data-act="dondur" data-id="${sid}" data-u="${esc(u.id)}">Süre ekle (dondurma)</button><button class="sm danger" data-act="uyelikSil" data-id="${sid}" data-u="${esc(u.id)}">Üyeliği sil</button></div></div>`).join('') || '<p class="empty">Üyelik kaydı yok.</p>'}</div>`;
+  Store.photo(id).then(url => {
+    const box = $('[data-photo-box]', o);
+    if (url && box && profile.id === id) box.innerHTML = `<img class="photo" src="${url}" alt="Üye fotoğrafı">`;
+  }).catch(() => {});
+}
+function renewForm(id) {
+  const m = S.members.get(id), i = info(m);
+  const start = i.end && i.end >= today() ? i.end : today();
+  const o = openModal(modalHead('Üyeliği yenile: ' + m.ad) + `<form class="form" novalidate>${shipFields(start)}<p class="hint full">Üyeliği sürüyorsa yeni dönem mevcut bitiş tarihinden başlar, kalan günü yanmaz.</p><div class="full"><button class="pri">Yenilemeyi kaydet</button></div></form>`);
+  wireShip(o);
+  submitForm(o, async () => { const ship = readShip(o); await change(id, c => c.uyelikler.push(ship)); o.close(); toast('Üyelik yenilendi.'); });
+}
+function payForm(id, uidShip) {
+  const u = S.members.get(id).uyelikler.find(x => x.id === uidShip);
+  const o = openModal(modalHead('Ödeme al') + `<form class="form" novalidate><label>Tutar (₺)<input id="p_tutar" inputmode="decimal" value="${debtOf(u)}"></label><label>Tarih<input type="date" id="p_tarih" value="${today()}"></label><label>Yöntem<select id="p_yontem">${methodOpts('Nakit')}</select></label><div class="full"><button class="pri">Ödemeyi kaydet</button></div></form>`, true);
+  submitForm(o, async () => {
+    const tutar = parseMoney($('#p_tutar', o).value), tarih = $('#p_tarih', o).value;
+    if (!(tutar > 0) || tutar > debtOf(u)) throw new Error('Tutar 0’dan büyük ve kalan borçtan fazla olmamalı.');
+    if (!validIso(tarih)) throw new Error('Tarih seçin.');
+    await change(id, c => c.uyelikler.find(x => x.id === uidShip).odemeler.push({id: uid(), tarih, tutar, yontem: $('#p_yontem', o).value}));
+    o.close(); toast('Ödeme kaydedildi.');
+  });
+}
+function freezeForm(id, uidShip) {
+  const o = openModal(modalHead('Süre ekle') + `<form class="form" novalidate><label>Eklenecek gün<input id="d_gun" type="number" min="1" max="365" value="7"></label><label>Neden (isteğe bağlı)<input id="d_neden" placeholder="Rapor, tatil…"></label><div class="full"><button class="pri">Bitiş tarihini uzat</button></div></form>`, true);
+  submitForm(o, async () => {
+    const gun = Number($('#d_gun', o).value);
+    if (!Number.isInteger(gun) || gun < 1 || gun > 365) throw new Error('1 ile 365 arasında gün yazın.');
+    await change(id, c => { const u = c.uyelikler.find(x => x.id === uidShip); u.bit = addDays(u.bit, gun); (u.ek ||= []).push({tarih: today(), gun, neden: $('#d_neden', o).value.trim()}); });
+    o.close(); toast(gun + ' gün eklendi.');
+  });
+}
+/* ---------- olaylar ve başlangıç ---------- */
+const actions = {
+  yeni: () => S.readonly ? toast('Yetkiniz yok.') : memberForm(),
+  gunlukModal: el => dailyForm(el.dataset.v),
+  profil: el => openProfile(el.dataset.id),
+  tip: el => { V.tip = el.dataset.v; render(); },
+  gun: el => { V.gun = el.dataset.v; render(); },
+  gunSekme: el => { V.gunSekme = el.dataset.v; render(); },
+  gunlukGun: el => { V.gunlukTarih = el.dataset.v; render(); },
+  ay: el => { V.ay = addMonths(V.ay + '-01', +el.dataset.v).slice(0, 7); V.gun = V.ay + '-01'; render(); },
+  aySec: el => { V.ay = el.dataset.v; V.gun = V.ay + '-01'; render(); },
+  bugun: () => { V.gun = today(); V.ay = V.gun.slice(0, 7); render(); },
+  mesaj: el => copyText(message(S.members.get(el.dataset.id))),
+  kopyala: el => copyText(el.dataset.v),
+  bildirildi: el => guard(() => change(el.dataset.id, c => { const end = info(c).end; c.bildirim = c.bildirim === end ? null : end; }), el),
+  duzenle: el => memberForm(S.members.get(el.dataset.id)),
+  yenile: el => renewForm(el.dataset.id),
+  odemeAl: el => payForm(el.dataset.id, el.dataset.u),
+  dondur: el => freezeForm(el.dataset.id, el.dataset.u),
+  uyeSil: el => guard(async () => {
+    const m = S.members.get(el.dataset.id);
+    if (!await ask(`${m.ad} silinsin mi? Fotoğrafı, geçmişi ve ödemeleri de silinir, kazanç toplamlarından düşer. Geri alınamaz.`, 'Üyeyi sil')) return;
+    profile.o.close(); await Store.deleteMember(m.id); toast('Üye silindi.');
+  }),
+  uyelikSil: el => guard(async () => {
+    if (!await ask('Bu üyelik ve ödemeleri silinsin mi? Yanlış girişleri düzeltmek içindir.', 'Üyeliği sil')) return;
+    await change(el.dataset.id, c => c.uyelikler = c.uyelikler.filter(u => u.id !== el.dataset.u));
+  }),
+  odemeSil: el => guard(async () => {
+    if (!await ask('Bu ödeme silinsin mi? Kazanç toplamlarından da düşer.', 'Ödemeyi sil')) return;
+    await change(el.dataset.id, c => { const u = c.uyelikler.find(x => x.id === el.dataset.u); u.odemeler = u.odemeler.filter(p => p.id !== el.dataset.v); });
+  }),
+  gunlukSil: el => guard(async () => {
+    const d = dailies().find(x => x.id === el.dataset.id);
+    if (d && await ask(`${trDate(d.tarih)} tarihli ${tl(d.tutar)} günlük giriş silinsin mi?`, 'Girişi sil')) await Store.removeDaily(d);
+  }),
+  listeExcel: () => saveFile(`uye-listesi-${V.tip === 'all' ? 'tumu' : V.tip + '-aylik'}-${today()}.xlsx`,
+    makeXlsx([{name: 'Üyelikler', cols: KOL.uyelik, rows: V.rows.filter(x => x.i.cur).map(x => membershipRow(x.m, x.i.cur))}])),
+  excelAll: () => saveFile(`salon-kayitlari-${today()}.xlsx`, fullWorkbook()),
+  sablon: () => saveFile('salon-sablon.xlsx', templateWorkbook()),
+  yedek: el => guard(async () => { if (await saveFile(`salon-yedek-${today()}.json`, JSON.stringify(await Store.backup()))) markBackup(); }, el),
+  aktar: el => guard(async () => {
+    const plan = V.plan; V.busy = true;
+    const box = $('#importPlan'), list = [...plan.members.values()];
+    try {
+      let n = 0;
+      for (const m of list) { await Store.saveMember(m); box.textContent = `Ekleniyor… ${++n} / ${list.length}`; }
+      for (const d of plan.daily) d.id = uid();
+      const months = [...new Set(plan.daily.map(d => d.tarih.slice(0, 7)))];
+      for (const mo of months) await B.merge('gunluk', mo, {entries: Object.fromEntries(plan.daily.filter(d => d.tarih.startsWith(mo)).map(({id, ...d}) => [id, d]))});
+      toast(`${plan.ships} üyelik ve ${plan.daily.length} günlük giriş eklendi.`);
+    } finally { V.busy = false; V.plan = null; }
+    render();
+  }, el),
+  aktarIptal: () => { V.plan = null; render(); },
+  demo: () => startDemo(),
+  demoCik: () => { $('#modals').innerHTML = ''; S.mode = V.realMode; Store.start(V.real, onData, onDbError); go('panel'); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || e.target.closest('a')) return;
+  if (el.tagName === 'TR' && e.target.closest('button')) { const b = e.target.closest('button'); return actions[b.dataset.act]?.(b); }
+  actions[el.dataset.act]?.(el);
+});
+document.addEventListener('change', async e => {
+  const el = e.target;
+  if (el.dataset.set) {
+    if (el.type === 'date' && !validIso(el.value)) return;
+    V[el.dataset.set] = el.value; return render();
+  }
+  if (el.id === 'excelFile' && el.files[0]) {
+    const box = $('#importPlan');
+    try {
+      if (el.files[0].size > 8e6) throw new Error('Dosya 8 MB’tan büyük.');
+      const plan = V.plan = planImport(await readXlsx(await el.files[0].arrayBuffer()));
+      const any = plan.ships || plan.daily.length;
+      box.innerHTML = `<p style="margin:0">Eklenecek: <b>${plan.newMembers}</b> yeni üye, <b>${plan.ships}</b> üyelik, <b>${plan.daily.length}</b> günlük giriş. Zaten kayıtlı: ${plan.skipped}. Hatalı satır: ${plan.errors.length}.</p>
+        ${plan.errors.length ? `<ul>${plan.errors.slice(0, 8).map(x => `<li>${esc(x)}</li>`).join('')}${plan.errors.length > 8 ? '<li>…</li>' : ''}</ul>` : ''}
+        <div class="row">${any ? '<button class="pri" data-act="aktar">Kayıtları ekle</button>' : ''}<button data-act="aktarIptal">Vazgeç</button></div>`;
+    } catch (err) { V.plan = null; box.innerHTML = `<p class="note bad">${esc(err.message)}</p>`; }
+    el.value = '';
+  }
+  if (el.id === 'yedekFile' && el.files[0]) {
+    const file = el.files[0]; el.value = '';
+    guard(async () => {
+      const data = JSON.parse(await file.text());
+      if (!await ask('Yedekteki kayıtlar geri yüklensin mi? Aynı üyelerin şu anki bilgileri yedektekiyle değiştirilir. Diğer üyeler kalır.', 'Geri yükle')) return;
+      V.busy = true;
+      try { await Store.restore(data, (n, t) => toast(`Geri yükleniyor ${n} / ${t}`)); toast('Yedek geri yüklendi.'); }
+      finally { V.busy = false; }
+      render();
+    });
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'ara') { V.q = e.target.value; if (V.tab !== 'uyeler') { if (V.q) { V.tip = 'all'; V.durum = 'all'; location.hash = 'uyeler'; go('uyeler'); } } else render(); }
+  if (e.target.closest('#ayarForm')) V.dirty = true;
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'ayarForm') return;
+  e.preventDefault();
+  guard(async () => {
+    const fiyat = {};
+    for (const k of ['gunluk', ...Object.keys(TIPLER)]) {
+      const raw = $('#s_f_' + k).value.trim();
+      if (!raw) continue;
+      const v = parseMoney(raw); if (isNaN(v)) throw new Error('Fiyatları yalnızca rakamla yazın.');
+      fiyat[k] = v;
+    }
+    await Store.saveSettings({...S.settings, salon: $('#s_salon').value.trim(), mesaj: $('#s_mesaj').value.trim(), fiyat});
+    V.dirty = false; render(); toast('Ayarlar kaydedildi.');
+  });
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modals').lastElementChild?.querySelector('[data-close],[data-no]')?.click(); });
+window.addEventListener('hashchange', () => { const t = location.hash.slice(1) || 'panel'; if (t !== V.tab) go(t); });
+
+let loadTimer;
+function onData(complete) {
+  if (complete) { ready = true; S.problem = ''; clearTimeout(loadTimer); }
+  render();
+}
+function onDbError(e) { S.problem = 'Kayıtlara ulaşılamıyor (' + e.code + '). İnternet bağlantınızı kontrol edip sayfayı yeniden açın.'; clearTimeout(loadTimer); render(); }
+
+/* örnek veriler: yalnızca bellekte */
+async function startDemo() {
+  const mem = memoryBackend(null), t = today();
+  V.real = B; V.realMode = S.mode;
+  const prices = {gunluk: 150, 1: 1000, 2: 1800, 3: 2500, 6: 4500, 12: 8000};
+  await mem.set('ayar', 'genel', {salon: 'Örnek Spor Salonu', fiyat: prices});
+  const names = ['Ayşe Yılmaz','Mehmet Demir','Elif Kaya','Can Öztürk','Zeynep Şahin','Burak Çelik','Selin Aydın','Emre Arslan','Deniz Koç','Gizem Polat','Oğuz Kurt','Merve Güneş'];
+  const ends = [0, 1, 2, 3, -4, 12, 25, 48, 80, 160, 300, -20], types = ['1','1','3','1','2','1','2','3','3','6','12','1'];
+  for (let k = 0; k < names.length; k++) {
+    const tip = types[k], bit = addDays(t, ends[k]), bas = addMonths(bit, -+tip), id = 'ornek' + k;
+    await mem.set('uyeler' + shardOf(id), id, {id, ad: names[k], tel: '0500 000 00 ' + pad(k), kvkk: true, olusturma: bas, uyelikler: [{id: 'u' + k, tip, bas, bit, ucret: prices[tip], odemeler: [{id: 'p' + k, tarih: bas > t ? t : bas, tutar: k === 5 ? 500 : prices[tip], yontem: YONTEMLER[k % 3]}]}]});
+  }
+  for (let k = 0; k < 14; k++) { const d = addDays(t, -(k % 9)); await mem.merge('gunluk', d.slice(0, 7), {entries: {['g' + k]: {tarih: d, ad: '', tel: '', tutar: 150, yontem: YONTEMLER[k % 2]}}}); }
+  S.mode = 'demo';
+  Store.start(mem, onData, onDbError);
+  go('panel');
+}
+
+
+/* ---------- cihazda saklama (IndexedDB) ---------- */
+function openDb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('salon-uye-takibi', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('docs', {keyPath: ['col', 'id']});
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function idbBackend(db) {
+  const watchers = {}, cache = {};
+  const range = col => IDBKeyRange.bound([col, ''], [col, '￿']);
+  const run = (mode, fn) => new Promise((res, rej) => {
+    const t = db.transaction('docs', mode);
+    let result;
+    fn(t.objectStore('docs'), v => result = v);
+    t.oncomplete = () => res(result);
+    t.onabort = t.onerror = () => rej(t.error);
+  });
+  const all = col => run('readonly', (s, done) => { const r = s.getAll(range(col)); r.onsuccess = () => done(Object.fromEntries(r.result.map(x => [x.id, x.v]))); });
+  const emit = col => (watchers[col] || []).forEach(f => f({...cache[col]}));
+  const channel = window.BroadcastChannel ? new BroadcastChannel('salon') : null;
+  if (channel) channel.onmessage = async e => { if (watchers[e.data]) { cache[e.data] = await all(e.data); emit(e.data); } };
+  const changed = (col, id, v) => {
+    if (cache[col]) { if (v === undefined) delete cache[col][id]; else cache[col][id] = v; emit(col); }
+    channel?.postMessage(col);
+  };
+  return {
+    async set(col, id, v) { const copy = JSON.parse(JSON.stringify(v)); await run('readwrite', s => s.put({col, id, v: copy})); changed(col, id, copy); },
+    async merge(col, id, v) {
+      const next = await run('readwrite', (s, done) => {
+        const r = s.get([col, id]);
+        r.onsuccess = () => {
+          const doc = r.result?.v || {};
+          for (const [k, val] of Object.entries(JSON.parse(JSON.stringify(v)))) doc[k] = val && typeof val === 'object' ? {...(doc[k] || {}), ...val} : val;
+          s.put({col, id, v: doc}); done(doc);
+        };
+      });
+      changed(col, id, next);
+    },
+    async del(col, id) { await run('readwrite', s => s.delete([col, id])); changed(col, id, undefined); },
+    get: (col, id) => run('readonly', (s, done) => { const r = s.get([col, id]); r.onsuccess = () => done(r.result?.v || null); }),
+    all,
+    watch(col, f, err) {
+      (watchers[col] ||= []).push(f);
+      all(col).then(docs => { cache[col] = docs; emit(col); }, e => err({code: e?.name || 'depolama'}));
+      return () => { watchers[col] = (watchers[col] || []).filter(x => x !== f); };
+    }
+  };
+}
+
+/* ---------- yedek hatırlatma ---------- */
+const lastBackup = () => { try { return localStorage.getItem('salon-son-yedek') || ''; } catch (e) { return ''; } };
+function markBackup() { try { localStorage.setItem('salon-son-yedek', today()); } catch (e) {} render(); }
+function backupNote() {
+  if (!S.members.size && !S.daily.size) return '';
+  const last = lastBackup();
+  if (validIso(last) && diffDays(today(), last) < 7) return '';
+  return (validIso(last) ? `Son yedek ${diffDays(today(), last)} gün önce alındı.` : 'Henüz yedek alınmadı.') +
+    ' Kayıtlar yalnızca bu cihazda duruyor. <button class="sm" data-act="yedek">Şimdi yedek indir</button>';
+}
+
+/* ---------- dosya kaydetme ---------- */
+async function saveFile(filename, data) {
+  const blob = data instanceof Blob ? data : new Blob([data], {type: 'application/json'});
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios && navigator.canShare) {
+    const files = [new File([blob], filename, {type: blob.type})];
+    if (navigator.canShare({files})) {
+      try { await navigator.share({files}); return true; }
+      catch (e) { if (e.name === 'AbortError') return false; }
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  toast(filename + ' indiriliyor.');
+  return true;
+}
+
+/* ---------- açılış ---------- */
+async function boot() {
+  V.tab = TABS.some(t => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'panel';
+  render();
+  S.mode = 'local';
+  let backend;
+  try { backend = idbBackend(await openDb()); }
+  catch (e) { backend = memoryBackend(null); S.problem = 'Bu tarayıcı kayıt tutamıyor (gizli sekme olabilir). Sayfa kapanınca girdikleriniz silinir.'; }
+  const keep = S.problem;
+  Store.start(backend, complete => { onData(complete); if (keep && !S.problem) { S.problem = keep; render(); } }, onDbError);
+  navigator.storage?.persist?.().catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('sw.js').catch(() => {});
+}
+boot();
+</script>
+</body>
+</html>
